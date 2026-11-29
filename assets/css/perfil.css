@@ -217,3 +217,7 @@ a.pf-btn{display:inline-block;text-decoration:none}
   .pf-form .pf-crow .pf-hex{flex:1}
   .pf-actions .pf-btn{flex:1}
 }
+
+/* deixa o clique passar pela área vazia do card até o lápis da foto (fora do @media, vale em qualquer tela) */
+.pf-body{pointer-events:none}
+.pf-body > *{pointer-events:auto}

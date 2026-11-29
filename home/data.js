@@ -561,8 +561,8 @@ const aus = [
   "id": 30,
   "title": "sleepwalker",
   "author": {
-   "name": "moonsjenna",
-   "display": "@moonsjenna"
+   "name": "lucessolare",
+   "display": "@lucessolare"
   },
   "fandom": "Wenclair",
   "status": "Concluída",
@@ -705,8 +705,8 @@ const aus = [
   "id": 38,
   "title": "speak now",
   "author": {
-   "name": "moonsjenna",
-   "display": "@moonsjenna"
+   "name": "lucessolare",
+   "display": "@lucessolare"
   },
   "fandom": "Wenclair",
   "status": "Concluída",
@@ -1483,24 +1483,24 @@ const aus = [
   "tweet": "2084120167261344137",
   "url": "https://x.com/catarinaorteg_/status/2084120167261344137"
  },
- {
-  "id": 75,
-  "title": "fix you",
-  "author": {
-   "name": "enidforbrains",
-   "display": "@enidforbrains"
-  },
-  "fandom": "PipVada",
-  "status": "Não informado",
-  "size": "Short",
-  "cover": "",
-  "description": "entregar paz para uma família sempre foi o ato mais justo da vida de pip, até a culpa de destruir outra, se manifestasse e lhe sufocasse ao ponto de perder o seu senso de justiça. a escola inteira estava ali para lembrá-la do preço que é se meter onde não foi chamada. por outro lado, havia apenas 𝘂𝗺𝗮 entre aqueles alunos que não julgava a situação, procurava entender, 𝗰𝗼𝗻𝘀𝗲𝗿𝘁𝗮𝗿.",
-  "tags": [
-   "Short"
-  ],
-  "tweet": "2116727860173943228",
-  "url": "https://x.com/enidforbrains/status/2116727860173943228"
- },
+//  {
+//   "id": 75,
+//   "title": "fix you",
+//   "author": {
+//    "name": "enidforbrains",
+//    "display": "@enidforbrains"
+//   },
+//   "fandom": "PipVada",
+//   "status": "Não informado",
+//   "size": "Short",
+//   "cover": "",
+//   "description": "entregar paz para uma família sempre foi o ato mais justo da vida de pip, até a culpa de destruir outra, se manifestasse e lhe sufocasse ao ponto de perder o seu senso de justiça. a escola inteira estava ali para lembrá-la do preço que é se meter onde não foi chamada. por outro lado, havia apenas 𝘂𝗺𝗮 entre aqueles alunos que não julgava a situação, procurava entender, 𝗰𝗼𝗻𝘀𝗲𝗿𝘁𝗮𝗿.",
+//   "tags": [
+//    "Short"
+//   ],
+//   "tweet": "2116727860173943228",
+//   "url": "https://x.com/enidforbrains/status/2116727860173943228"
+//  },
  {
   "id": 76,
   "title": "Sweet Idol of Mine",
