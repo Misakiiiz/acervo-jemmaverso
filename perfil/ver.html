@@ -14,8 +14,13 @@
 </head>
 <body>
 <main class="pf-page">
-  <div class="pf-top"><a href="../index.html">← Ir ao acervo</a></div>
-  <div class="pf-search"><input id="pfSearch" type="search" maxlength="20" placeholder="Buscar perfil pelo usuário…" autocomplete="off" autocapitalize="none" aria-label="Buscar perfil pelo usuário"><div class="pf-sres" id="pfRes" hidden></div></div>
+<div class="pf-top"><div style="display:flex;gap:16px;align-items:center"><button class="pf-link" id="pfBack" type="button">← Voltar</button><a href="../index.html">⌂ Ir ao acervo</a></div><a class="pf-link" href="perfis.html">✦ Ver perfis</a></div>
+<script>
+document.getElementById("pfBack").addEventListener("click", function () {
+  if (history.length > 1) history.back();
+  else location.href = "../index.html";
+});
+</script>  <div class="pf-search"><input id="pfSearch" type="search" maxlength="20" placeholder="Buscar perfil pelo usuário…" autocomplete="off" autocapitalize="none" aria-label="Buscar perfil pelo usuário"><div class="pf-sres" id="pfRes" hidden></div></div>
   <section class="pf-card" id="card" hidden>
     <div class="pf-banner">
       <img id="bannerImg" alt="" hidden>

@@ -96,18 +96,48 @@ $("modalTags").addEventListener("click", e => {
 /* ---------- Anotações por AU (só neste navegador, sem nuvem) ---------- */
 const NOTES_KEY = "jv_au_notes";
 function readNotes(){ try { return JSON.parse(localStorage.getItem(NOTES_KEY)) || {}; } catch (e) { return {}; } }
+function shareText(){
+    const note = $("modalNote").value.trim();
+    if (!openAu || !note) return "";
+    const url = openAu.url || "";
+    const head = "Estava lendo " + translateTitle(openAu) + " e ";
+    const max = 280 - (url ? 24 : 0);
+    const room = max - Array.from(head).length;
+    const chars = Array.from(note);
+    const body = chars.length > room ? chars.slice(0, Math.max(room - 1, 0)).join("").trimEnd() + "…" : note;
+    return head + body;
+}
+function updateShare(){
+    $("modalShareX").disabled = !shareText();
+}
 function renderModalNote(){
     if (!openAu) return;
     const box = $("modalNote");
     box.value = readNotes()[openAu.id] || "";
     $("modalNoteCount").textContent = box.value.length + "/1000";
+    updateShare();
 }
 $("modalNote").addEventListener("input", e => {
+    $("modalNoteCount").textContent = e.target.value.length + "/1000";
+    updateShare();
+});
+let saveT;
+$("modalSaveNote").addEventListener("click", () => {
     if (!openAu) return;
-    const all = readNotes(), v = e.target.value;
+    const all = readNotes(), v = $("modalNote").value;
     if (v.trim()) all[openAu.id] = v; else delete all[openAu.id];
     try { localStorage.setItem(NOTES_KEY, JSON.stringify(all)); } catch (err) {}
-    $("modalNoteCount").textContent = v.length + "/1000";
+    const b = $("modalSaveNote");
+    b.textContent = "Salvo ✓";
+    clearTimeout(saveT);
+    saveT = setTimeout(() => { b.textContent = "Salvar anotação ✓"; }, 1500);
+});
+$("modalShareX").addEventListener("click", () => {
+    const text = shareText();
+    if (!text) return;
+    const params = new URLSearchParams({ text });
+    if (openAu.url) params.set("url", openAu.url);
+    window.open("https://x.com/intent/post?" + params.toString(), "_blank", "noopener,noreferrer");
 });
 
 const baseShowAu = showAu;

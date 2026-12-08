@@ -221,3 +221,24 @@ a.pf-btn{display:inline-block;text-decoration:none}
 /* deixa o clique passar pela área vazia do card até o lápis da foto (fora do @media, vale em qualquer tela) */
 .pf-body{pointer-events:none}
 .pf-body > *{pointer-events:auto}
+
+.pf-feat-center,.pf-feat-volbox{opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.pf-feat-center{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border:0;display:grid;place-items:center;padding:0;background:none;color:#fff;cursor:pointer;transform:scale(.85);filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.pf-feat-center svg{display:block}
+.pf-feat-volbox{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(15,13,20,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.pf-feat.show .pf-feat-center,.pf-feat.is-paused .pf-feat-center{opacity:1;pointer-events:auto;transform:scale(1)}
+.pf-feat.show .pf-feat-volbox{opacity:1;pointer-events:auto}
+@media (hover:hover){
+  .pf-feat:hover .pf-feat-center{opacity:1;pointer-events:auto;transform:scale(1)}
+  .pf-feat:hover .pf-feat-volbox{opacity:1;pointer-events:auto}
+  .pf-feat-center:hover{color:var(--accent)}
+}
+.pf-feat-btn{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer;transition:background .15s,transform .15s}
+.pf-feat-btn svg{display:block}
+.pf-feat-btn:hover{background:var(--accent);color:#0f0d14;transform:scale(1.08)}
+.pf-feat-btn:active{transform:scale(.94)}
+.pf-feat-center:focus-visible,.pf-feat-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pf-feat-vol{-webkit-appearance:none;appearance:none;width:72px;height:4px;border-radius:999px;background:rgba(255,255,255,.28);outline:none;cursor:pointer}
+.pf-feat-vol::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.pf-feat-vol::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
+@media (max-width:480px){.pf-feat-vol{width:54px}.pf-feat-center{width:58px;height:58px;margin:-29px 0 0 -29px}}

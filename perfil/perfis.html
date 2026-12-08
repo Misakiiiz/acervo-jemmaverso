@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Perfis · JemmaVerso</title>
+<link rel="icon" type="image/png" href="../assets/imagens/icon.png">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/extras.css">
+<link rel="stylesheet" href="../assets/css/perfil.css">
+<script src="../compartilhados/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+.pg-wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.pg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-top:18px}
+.pg-card{--c:var(--accent);position:relative;height:320px;perspective:1000px;cursor:pointer;outline:none}
+.pg-inner{position:absolute;inset:0;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+.pg-card.flip .pg-inner{transform:rotateY(180deg)}
+.pg-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.pg-card:hover .pg-face,.pg-card:focus-visible .pg-face{border-color:var(--c)}
+.pg-front .pg-banner{height:110px;background:linear-gradient(135deg,var(--c),var(--panel));position:relative}
+.pg-front .pg-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-av{position:absolute;left:50%;bottom:-44px;transform:translateX(-50%);width:88px;height:88px;border-radius:50%;border:4px solid var(--card);background:var(--panel);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:var(--c)}
+.pg-av img{width:100%;height:100%;object-fit:cover;display:block}
+.pg-front .pg-info{margin-top:54px;text-align:center;padding:0 14px}
+.pg-name{font-family:Cinzel,serif;font-size:1.15rem;color:var(--text);margin:0;overflow-wrap:anywhere}
+.pg-slug{color:var(--muted);font-size:.9rem;margin-top:4px}
+.pg-hint{margin-top:auto;padding:12px;text-align:center;color:var(--muted);font-size:.78rem}
+.pg-back{transform:rotateY(180deg);padding:18px;gap:10px;text-align:center;justify-content:center;background:linear-gradient(160deg,var(--card),var(--panel))}
+.pg-back h3{margin:0;color:var(--c);font-family:Cinzel,serif;font-size:1.05rem;overflow-wrap:anywhere}
+.pg-bio{color:var(--text);font-style:italic;font-size:.9rem;margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pg-tags{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+.pg-tags b{color:var(--text)}
+.pg-go{margin-top:6px;display:inline-block;padding:9px 16px;border-radius:999px;background:var(--c);color:#0f0d14;font-weight:600;text-decoration:none;font-size:.9rem}
+.pg-back:not(:has(.pg-go:focus)) .pg-go{}
+.pg-card:not(.flip) .pg-back{pointer-events:none}
+.pg-msg{text-align:center;color:var(--muted);padding:40px 0}
+@media (prefers-reduced-motion:reduce){.pg-inner{transition:none}}
+.pg-titlerow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pg-count{margin:0;color:var(--muted);font-size:.9rem;white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="pg-wrap">
+  <div class="pf-top"><a href="../index.html">← Ir ao acervo</a></div>
+    <div class="pg-titlerow">
+    <h1 style="font-family:Cinzel,serif;margin:6px 0 0">✦ Perfis</h1>
+    <p class="pg-count" id="pgCount" aria-live="polite"></p>
+    </div>
+  <div class="pf-search"><input id="pgFilter" type="search" maxlength="20" placeholder="Filtrar por nome ou usuário…" autocomplete="off" aria-label="Filtrar perfis"></div>
+  <div class="pg-grid" id="pgGrid"></div>
+  <p class="pg-msg" id="pgMsg">Carregando…</p>
+</main>
+<script>window.JV_NO_WIDGET = true;</script>
+<script src="../home/data.js"></script>
+<script src="../compartilhados/supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="../compartilhados/supabase-sync.js"></script>
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const el = (tag, props, kids) => { const n = Object.assign(document.createElement(tag), props || {}); (kids || []).forEach(k => n.append(k)); return n; };
+  const A = window.jvAuth;
+  const msg = t => { $("pgMsg").textContent = t; $("pgMsg").hidden = !t; };
+  if (!A) return msg("Perfis indisponíveis no momento.");
+  const pub = x => x ? A.client.storage.from("profile-media").getPublicUrl(x).data.publicUrl : "";
+  const safeColor = c => /^#[0-9a-fA-F]{3,8}$/.test(c || "") ? c : "";
+  let all = [];
+
+  const toggle = card => {
+    const on = card.classList.toggle("flip");
+    card.setAttribute("aria-pressed", on);
+  };
+
+  const build = p => {
+    const name = p.display_name || p.slug;
+    const av = el("div", { className: "pg-av" }, [name[0].toUpperCase()]);
+    if (p.avatar_path) av.replaceChildren(el("img", { src: pub(p.avatar_path), alt: "", loading: "lazy" }));
+    const banner = el("div", { className: "pg-banner" }, [av]);
+    if (p.banner_path) banner.prepend(el("img", { src: pub(p.banner_path), alt: "", loading: "lazy" }));
+
+    const front = el("div", { className: "pg-face pg-front" }, [
+      banner,
+      el("div", { className: "pg-info" }, [
+        el("h2", { className: "pg-name", textContent: name }),
+        el("div", { className: "pg-slug", textContent: "@" + p.slug })
+      ]),
+      el("div", { className: "pg-hint", textContent: "Toque para virar ↻" })
+    ]);
+
+    const tags = el("div", { className: "pg-tags" });
+    if (p.fav_ship) tags.append(el("span", {}, ["♥\uFE0E Ship: ", el("b", { textContent: p.fav_ship })]));
+    if (p.fav_character) tags.append(el("span", {}, ["✦ Personagem: ", el("b", { textContent: p.fav_character })]));
+
+    const back = el("div", { className: "pg-face pg-back" }, [
+      el("h3", { textContent: name }),
+      el("p", { className: "pg-bio", textContent: p.bio ? "“" + p.bio + "”" : "Sem bio ainda." }),
+      tags,
+      el("a", { className: "pg-go", href: "ver.html?u=" + encodeURIComponent(p.slug), textContent: "Ver perfil ✦" })
+    ]);
+    back.querySelector(".pg-go").addEventListener("click", e => e.stopPropagation());
+
+    const card = el("div", { className: "pg-card", tabIndex: 0, role: "button", ariaLabel: "Virar cartão de " + name }, [
+      el("div", { className: "pg-inner" }, [front, back])
+    ]);
+    card.setAttribute("aria-pressed", "false");
+    const c = safeColor(p.theme_color);
+    if (c) card.style.setProperty("--c", c);
+    card.addEventListener("click", () => toggle(card));
+    card.addEventListener("keydown", e => {
+      if (e.target !== card) return;
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(card); }
+    });
+    return card;
+  };
+
+  const render = () => {
+    const q = $("pgFilter").value.trim().toLowerCase();
+    const list = all.filter(p => !q || p.slug.includes(q) || (p.display_name || "").toLowerCase().includes(q));
+    $("pgGrid").replaceChildren(...list.map(build));
+    msg(list.length ? "" : (all.length ? "Nenhum perfil encontrado." : "Ainda não há perfis públicos."));
+    const n = all.length;
+    const word = n === 1 ? "perfil" : "perfis";
+    $("pgCount").replaceChildren(
+      ...(q && list.length !== n
+        ? [el("b", { textContent: String(list.length) }), " de ", el("b", { textContent: String(n) }), " " + word]
+        : [el("b", { textContent: String(n) }), " " + word + (n === 1 ? " público" : " públicos")])
+    );
+    $("pgCount").hidden = !n;
+  };
+
+  $("pgFilter").addEventListener("input", render);
+
+  A.client.rpc("list_public_profiles").then(({ data, error }) => {
+    if (error) return msg("Não foi possível carregar os perfis.");
+    all = data || [];
+    render();
+  });
+})();
+</script>
+</body>
+</html>

@@ -244,3 +244,7 @@ select:focus,input:focus{border-color:var(--accent)}
 .au-note:focus{outline:2px solid var(--accent);outline-offset:1px}
 .au-note::placeholder{color:var(--muted);opacity:.8}
 .au-note-count{display:block;text-align:right;color:var(--muted);font-size:11px;margin:2px 0 8px}
+
+.au-share-x{margin:0 0 12px;border:0;cursor:pointer;font-family:inherit}
+.au-share-x:disabled{opacity:.45;cursor:not-allowed}
+.au-note-actions{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}

@@ -103,7 +103,7 @@
       let host = url; try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {}
       a.href = url; a.textContent = "★ | " + (label || host);
     },
-    featured(holder, src, kind) {   // vídeo (toca sozinho, sem som, em loop) ou GIF/imagem em destaque
+        featured(holder, src, kind) {
       holder.textContent = ""; holder.parentElement.hidden = !src;
       if (!src) return;
       const fig = document.createElement("div"); fig.className = "pf-feat";
@@ -113,23 +113,85 @@
         m.setAttribute("playsinline", ""); m.setAttribute("muted", "");
       } else { m = document.createElement("img"); m.src = src; m.alt = ""; }
       fig.append(m);
-      if (kind !== "image") {
-        const bar = document.createElement("div"), btn = document.createElement("button"), tag = document.createElement("span");
-        bar.className = "pf-feat-bar"; btn.type = "button"; btn.className = "pf-feat-btn"; tag.textContent = kind === "gif" ? "GIF" : "VÍDEO";
-        const label = paused => { btn.textContent = paused ? "▶" : "❚❚"; btn.setAttribute("aria-label", paused ? "Reproduzir" : "Pausar"); };
-        label(false); bar.append(btn, tag); fig.append(bar);
-        if (kind === "video") {
-          m.addEventListener("play", () => label(false)); m.addEventListener("pause", () => label(true));
-          btn.onclick = () => { if (m.paused) m.play().catch(() => {}); else m.pause(); };
-          m.play && m.play().catch(() => label(true));
-        } else {
-          let snap = null;
-          btn.onclick = () => {
-            if (!snap) { snap = document.createElement("canvas"); snap.width = m.naturalWidth; snap.height = m.naturalHeight; snap.getContext("2d").drawImage(m, 0, 0); snap.className = "pf-feat-snap"; fig.insertBefore(snap, bar); label(true); }
-            else { snap.remove(); snap = null; label(false); }
-          };
-        }
+      if (kind === "image") { holder.append(fig); return; }
+
+      const svg = (p, s) => '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="currentColor" aria-hidden="true">' + p + '</svg>';
+      const ICON = {
+        play: svg('<path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z"/>', 30),
+        pause: svg('<rect x="6" y="5" width="4.5" height="14" rx="1.6"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.6"/>', 30),
+        volOn: svg('<path d="M4 9.5v5h3.6l4.4 4V5.5l-4.4 4H4z"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', 16),
+        volOff: svg('<path d="M4 9.5v5h3.6l4.4 4V5.5l-4.4 4H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', 16)
+      };
+
+      const center = document.createElement("button");
+      center.type = "button"; center.className = "pf-feat-center";
+      fig.append(center);
+
+      const setPaused = paused => {
+        center.innerHTML = paused ? ICON.play : ICON.pause;
+        center.setAttribute("aria-label", paused ? "Reproduzir" : "Pausar");
+        fig.classList.toggle("is-paused", paused);
+      };
+      setPaused(false);
+
+      let hideT;
+      const reveal = () => {
+        fig.classList.add("show");
+        clearTimeout(hideT);
+        hideT = setTimeout(() => fig.classList.remove("show"), 2600);
+      };
+
+      let toggle;
+      if (kind === "video") {
+        m.addEventListener("play", () => setPaused(false));
+        m.addEventListener("pause", () => setPaused(true));
+        toggle = () => { if (m.paused) m.play().catch(() => {}); else m.pause(); };
+        m.play && m.play().catch(() => setPaused(true));
+
+        const box = document.createElement("div"); box.className = "pf-feat-volbox";
+        const mute = document.createElement("button"); mute.type = "button"; mute.className = "pf-feat-btn";
+        const vol = document.createElement("input");
+        vol.type = "range"; vol.min = "0"; vol.max = "1"; vol.step = "0.05"; vol.value = "0.6"; vol.className = "pf-feat-vol";
+        vol.setAttribute("aria-label", "Volume");
+        const sync = () => {
+          const off = m.muted || m.volume === 0;
+          mute.innerHTML = off ? ICON.volOff : ICON.volOn;
+          mute.setAttribute("aria-label", off ? "Ligar o som" : "Desligar o som");
+          vol.value = m.muted ? "0" : String(m.volume);
+        };
+        m.volume = 0.6;
+        sync();
+        mute.onclick = () => {
+          if (m.muted || m.volume === 0) { m.muted = false; if (m.volume === 0) m.volume = 0.6; }
+          else m.muted = true;
+          sync(); reveal();
+        };
+        vol.oninput = () => {
+          const v = Number(vol.value);
+          m.volume = v; m.muted = v === 0;
+          sync(); reveal();
+        };
+        box.addEventListener("click", e => { e.stopPropagation(); reveal(); });
+        box.append(mute, vol);
+        fig.append(box);
+      } else {
+        let snap = null;
+        toggle = () => {
+          if (!snap) {
+            snap = document.createElement("canvas"); snap.width = m.naturalWidth; snap.height = m.naturalHeight;
+            snap.getContext("2d").drawImage(m, 0, 0); snap.className = "pf-feat-snap";
+            fig.insertBefore(snap, center); setPaused(true);
+          } else { snap.remove(); snap = null; setPaused(false); }
+        };
       }
+
+      const touch = matchMedia("(hover: none)").matches;
+      center.addEventListener("click", e => { e.stopPropagation(); toggle(); reveal(); });
+      fig.addEventListener("click", () => {
+        if (touch && !fig.classList.contains("show")) return reveal();
+        toggle(); reveal();
+      });
+
       holder.append(fig);
     },
     lists(box, shared, byId) {
